@@ -1,0 +1,950 @@
+<title>AgentPRM, explained visually</title>
+<style>
+:root{
+  --paper:#FAFAFC; --surface:#FFFFFF; --surface-2:#F3F4F9;
+  --ink:#16182A; --ink-2:#494D68; --ink-3:#767A94;
+  --rule:#E3E4EC; --rule-2:#CFD1DE;
+  --s1:#4A5FC1; --s2:#12907C; --s3:#C06A10;
+  --s1-soft:rgba(74,95,193,.10); --s3-soft:rgba(192,106,16,.10);
+  --good:#12784F; --bad:#B3352B;
+  --shadow:0 1px 2px rgba(22,24,42,.05),0 8px 24px -12px rgba(22,24,42,.14);
+  --serif:"Iowan Old Style","Charter","Bitstream Charter","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,"Cascadia Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#121320; --surface:#1A1C2B; --surface-2:#22243A;
+    --ink:#E9EAF3; --ink-2:#ACB0C6; --ink-3:#7C8098;
+    --rule:#2C2F43; --rule-2:#3C3F57;
+    --s1:#7A8CE8; --s2:#22A88F; --s3:#C4761A;
+    --s1-soft:rgba(122,140,232,.14); --s3-soft:rgba(196,118,26,.16);
+    --good:#3EA97A; --bad:#DE6A5E;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121320; --surface:#1A1C2B; --surface-2:#22243A;
+  --ink:#E9EAF3; --ink-2:#ACB0C6; --ink-3:#7C8098;
+  --rule:#2C2F43; --rule-2:#3C3F57;
+  --s1:#7A8CE8; --s2:#22A88F; --s3:#C4761A;
+  --s1-soft:rgba(122,140,232,.14); --s3-soft:rgba(196,118,26,.16);
+  --good:#3EA97A; --bad:#DE6A5E;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.6);
+}
+:root[data-theme="light"]{
+  --paper:#FAFAFC; --surface:#FFFFFF; --surface-2:#F3F4F9;
+  --ink:#16182A; --ink-2:#494D68; --ink-3:#767A94;
+  --rule:#E3E4EC; --rule-2:#CFD1DE;
+  --s1:#4A5FC1; --s2:#12907C; --s3:#C06A10;
+  --s1-soft:rgba(74,95,193,.10); --s3-soft:rgba(192,106,16,.10);
+  --good:#12784F; --bad:#B3352B;
+  --shadow:0 1px 2px rgba(22,24,42,.05),0 8px 24px -12px rgba(22,24,42,.14);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:17px; line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.col{max-width:660px;margin-left:auto;margin-right:auto}
+.col > * + *{margin-top:1.1em}
+
+h1,h2,h3{font-family:var(--serif);font-weight:600;text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2.4rem,6vw,3.9rem);letter-spacing:-.022em}
+h2{font-size:clamp(1.6rem,3.4vw,2.2rem);letter-spacing:-.015em}
+h3{font-size:1.16rem;letter-spacing:-.008em;font-family:var(--sans);font-weight:650}
+p{margin:0}
+a{color:var(--s1);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--s1);outline-offset:3px;border-radius:3px}
+strong{font-weight:650;color:var(--ink)}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);padding:.12em .34em;border-radius:4px;border:1px solid var(--rule)}
+
+.eyebrow{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:500;
+}
+
+/* ---- masthead ---- */
+header.mast{
+  border-bottom:1px solid var(--rule);
+  padding:clamp(48px,9vw,104px) 0 clamp(36px,5vw,60px);
+  background:
+    radial-gradient(120% 90% at 84% 0%,var(--s3-soft),transparent 62%),
+    radial-gradient(110% 80% at 8% 6%,var(--s1-soft),transparent 60%);
+}
+.mast .kicker{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.mast h1{margin-bottom:.42em}
+.standfirst{font-size:1.24rem;line-height:1.5;color:var(--ink-2);max-width:34em;font-family:var(--serif)}
+.byline{
+  margin-top:30px;padding-top:20px;border-top:1px solid var(--rule);
+  display:flex;gap:28px;flex-wrap:wrap;font-size:.845rem;color:var(--ink-2);
+}
+.byline div{max-width:26em}
+.byline b{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-3);font-weight:500;margin-bottom:3px}
+
+/* ---- sections ---- */
+section{padding:clamp(46px,6vw,76px) 0;border-bottom:1px solid var(--rule)}
+.sechead{display:flex;gap:14px;align-items:baseline;margin-bottom:1.1em}
+.sechead .num{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--s3);
+  font-weight:600;padding-top:.5em;flex:none;
+}
+
+/* ---- pull / callout ---- */
+.pull{
+  border-left:2px solid var(--s3);padding:2px 0 2px 20px;
+  font-family:var(--serif);font-size:1.22rem;line-height:1.5;color:var(--ink);
+}
+.note{
+  background:var(--surface);border:1px solid var(--rule);border-radius:10px;
+  padding:18px 20px;font-size:.94rem;color:var(--ink-2);box-shadow:var(--shadow);
+}
+.note b{color:var(--ink)}
+
+/* ---- figures ---- */
+figure{margin:0}
+.fig{
+  background:var(--surface);border:1px solid var(--rule);border-radius:14px;
+  padding:clamp(18px,2.4vw,28px);box-shadow:var(--shadow);
+}
+.figtop{display:flex;justify-content:space-between;gap:16px;align-items:baseline;
+  flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.figtop h3{font-size:1rem}
+figcaption{margin-top:16px;font-size:.845rem;line-height:1.55;color:var(--ink-3);
+  padding-top:13px;border-top:1px solid var(--rule)}
+figcaption b{color:var(--ink-2);font-weight:600}
+.wide{max-width:1000px;margin:0 auto}
+
+/* ---- legend ---- */
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.8rem;color:var(--ink-2);
+  font-family:var(--mono);letter-spacing:.01em}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:11px;height:11px;border-radius:3px;flex:none}
+
+/* ---- equations ---- */
+.eq{
+  background:var(--surface-2);border:1px solid var(--rule);border-radius:10px;
+  padding:16px 18px;font-family:var(--mono);font-size:.92rem;line-height:1.75;
+  overflow-x:auto;color:var(--ink);
+}
+.eq .lbl{float:right;color:var(--ink-3);font-size:.8rem}
+.eq em{font-style:normal;color:var(--s3);font-weight:600}
+.eq i{font-style:normal;color:var(--s1);font-weight:600}
+
+/* ---- step comparison grid (fig 1) ---- */
+.cmpscroll{overflow-x:auto;padding-bottom:6px}
+.cmp{
+  display:grid;grid-template-columns:126px repeat(4,minmax(158px,1fr));
+  gap:8px;min-width:800px;align-items:stretch;
+}
+.stepc{
+  border:1px solid var(--rule);border-radius:9px;
+  padding:12px 13px;background:var(--surface-2);
+}
+.stepc .st{font-family:var(--mono);font-size:.66rem;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.stepc .act{font-size:.87rem;line-height:1.4;color:var(--ink);font-weight:550}
+.who{font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-3);text-align:right;align-self:center}
+.vcell{
+  border-radius:7px;padding:8px 11px;font-size:.79rem;line-height:1.45;
+  font-family:var(--mono);display:flex;align-items:center;
+  border:1px solid var(--rule);background:var(--surface);
+}
+.vcell.no{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 32%,var(--rule))}
+.vcell.yes{color:var(--good);border-color:color-mix(in srgb,var(--good) 32%,var(--rule))}
+.vcell.mid{color:var(--ink-3)}
+
+/* ---- stat tiles ---- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.tile{
+  background:var(--surface);border:1px solid var(--rule);border-radius:12px;
+  padding:18px 20px;box-shadow:var(--shadow);
+}
+.tile .n{font-family:var(--serif);font-size:2.5rem;line-height:1;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;color:var(--s3)}
+.tile .n small{font-size:1.1rem;letter-spacing:0}
+.tile .k{font-family:var(--mono);font-size:.67rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-3);margin-top:11px}
+.tile .d{font-size:.85rem;color:var(--ink-2);margin-top:5px;line-height:1.45}
+
+/* ---- tables ---- */
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.855rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:500;border-bottom:1px solid var(--rule-2)}
+tbody tr:last-child td{border-bottom:none}
+td.win{font-weight:650;color:var(--s3)}
+.rowlab{font-family:var(--mono);font-size:.8rem;color:var(--ink-2)}
+
+/* ---- tree (worked example) ---- */
+.tree{display:grid;gap:0}
+.tnode{display:grid;grid-template-columns:44px 1fr;gap:14px}
+.trail{position:relative}
+.trail::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:1px;background:var(--rule-2)}
+.tnode:first-child .trail::before{top:20px}
+.tnode:last-child .trail::before{bottom:calc(100% - 20px)}
+.dot{
+  position:absolute;left:12px;top:12px;width:19px;height:19px;border-radius:50%;
+  border:2px solid var(--rule-2);background:var(--paper);
+}
+.tnode.keep .dot{border-color:var(--s3);background:var(--s3)}
+.tnode.drop .dot{border-color:var(--rule-2);background:var(--paper)}
+.tnode.win .dot{border-color:var(--good);background:var(--good)}
+.tbody{padding:6px 0 20px}
+.tmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.tstep{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.pill{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;padding:2px 8px;border-radius:20px;
+  border:1px solid var(--rule-2);color:var(--ink-3);text-transform:uppercase;
+}
+.pill.keep{color:var(--s3);border-color:color-mix(in srgb,var(--s3) 40%,var(--rule))}
+.pill.win{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--rule))}
+.val{font-family:var(--mono);font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.valbar{height:5px;border-radius:3px;background:var(--surface-2);overflow:hidden;
+  margin-top:8px;max-width:340px;border:1px solid var(--rule)}
+.valbar i{display:block;height:100%;background:var(--rule-2)}
+.tnode.keep .valbar i{background:var(--s3)}
+.tnode.win .valbar i{background:var(--good)}
+.taction{font-family:var(--mono);font-size:.83rem;color:var(--ink);line-height:1.5}
+.tthought{font-size:.86rem;color:var(--ink-2);line-height:1.5;margin-top:5px;max-width:52em}
+
+/* ---- charts ---- */
+.smallmult{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px 26px}
+.panel .ptitle{font-family:var(--mono);font-size:.7rem;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ink-2);margin-bottom:8px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.gridline{stroke:var(--rule);stroke-width:1}
+.axis{stroke:var(--rule-2);stroke-width:1}
+.tick{font-family:var(--mono);font-size:9.5px;fill:var(--ink-3)}
+.dlabel{font-family:var(--mono);font-size:10px;font-weight:600;paint-order:stroke;
+  stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.hitarea{fill:transparent;cursor:crosshair}
+.tip{
+  position:fixed;pointer-events:none;z-index:60;background:var(--surface);
+  border:1px solid var(--rule-2);border-radius:8px;padding:9px 11px;font-size:.78rem;
+  box-shadow:var(--shadow);opacity:0;transition:opacity .1s;font-family:var(--mono);
+  font-variant-numeric:tabular-nums;color:var(--ink);min-width:132px;
+}
+.tip.on{opacity:1}
+.tip .tt{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.tip .tr{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.tip .tr b{font-weight:600}
+
+ul.clean{margin:0;padding-left:1.15em}
+ul.clean li{margin-bottom:.5em}
+ul.clean li::marker{color:var(--s3)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media (max-width:720px){.two{grid-template-columns:1fr}.vrow{grid-template-columns:1fr}.vrow .who{text-align:left}}
+
+footer{padding:44px 0 72px;color:var(--ink-3);font-size:.85rem}
+footer a{color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="mast">
+  <div class="wrap col">
+    <div class="kicker">
+      <span class="eyebrow">Paper walkthrough</span>
+      <span class="eyebrow" style="color:var(--s3)">arXiv 2511.08325 · WWW 2026</span>
+    </div>
+    <h1>A step isn't right or wrong.<br>It's closer or further.</h1>
+    <p class="standfirst">AgentPRM rebuilds process reward models for agents around two quantities a correctness label can't express — how <em style="font-style:normal;color:var(--s1);font-weight:600">promising</em> a state is, and how much <em style="font-style:normal;color:var(--s3);font-weight:600">progress</em> the last action made.</p>
+    <div class="byline">
+      <div><b>Authors</b>Zhiheng Xi, Chenyang Liao, Guanyu Li, Yajie Yang, Wenxiang Chen, Zhihao Zhang, Binghai Wang, Senjie Jin, Yuhao Zhou, Jian Guan, Wei Wu, Tao Ji, Tao Gui, Qi Zhang, Xuanjing Huang</div>
+      <div><b>Affiliation</b>Fudan University (Fudan NLP Lab) · Ant Group</div>
+      <div><b>Headline</b>8× more compute-efficient than ORM/PVM baselines; +21.5 points over PVM on WebShop at the largest search budget</div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap col">
+    <div class="sechead"><span class="num">◆</span><h2>The one idea</h2></div>
+    <p>Process reward models were invented for <strong>reasoning</strong>, where every step in a proof is either valid or invalid. You label steps for correctness, train a model to predict the label, and use it to rank candidates.</p>
+    <p>That transplant fails on agent tasks, and the paper's opening argument is a single observation: <strong>in an environment, a bad action is often recoverable and a good action often looks bad.</strong> Click the wrong button in a browser and you press Back — the step cost you a turn but nothing else. Navigate away from your target page to go log in, and you've moved <em>further</em> from the goal while doing the one thing that makes the goal reachable.</p>
+    <p class="pull">Actions in agent tasks do not have a clear-cut correctness. They should be evaluated on their proximity to the goal and the progress they have made.</p>
+    <p>So AgentPRM replaces the correctness label with two RL quantities the authors name <strong style="color:var(--s1)">promise</strong> and <strong style="color:var(--s3)">progress</strong>, and — the part that makes it practical — generates their training labels automatically with temporal-difference bootstrapping instead of the brute-force Monte Carlo rollouts every prior agent PRM used.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <div class="sechead"><span class="num">01</span><h2>Why correctness breaks</h2></div>
+    <p>Here is the paper's own example, made concrete. The goal is to post a comment. The agent isn't logged in.</p>
+  </div>
+  <div class="wrap" style="margin-top:26px">
+    <figure class="fig wide">
+      <div class="figtop">
+        <h3>The same four steps, scored two ways</h3>
+        <span class="eyebrow">Goal: post a comment on the article page</span>
+      </div>
+      <div class="cmpscroll">
+        <div class="cmp">
+          <div></div>
+          <div class="stepc"><div class="st">Step 1</div><div class="act">Open the article page</div></div>
+          <div class="stepc"><div class="st">Step 2</div><div class="act">Navigate away → login page</div></div>
+          <div class="stepc"><div class="st">Step 3</div><div class="act">Enter credentials, submit</div></div>
+          <div class="stepc"><div class="st">Step 4</div><div class="act">Return to article, post</div></div>
+
+          <div class="who">Correctness PRM</div>
+          <div class="vcell mid">— on track</div>
+          <div class="vcell no">✗ moves away from goal</div>
+          <div class="vcell mid">— unclear</div>
+          <div class="vcell yes">✓ goal reached</div>
+
+          <div class="who">AgentPRM</div>
+          <div class="vcell mid">promise 0.31 → flat</div>
+          <div class="vcell yes">promise 0.54 ↑ progress</div>
+          <div class="vcell yes">promise 0.78 ↑ progress</div>
+          <div class="vcell yes">promise 0.95 ↑ progress</div>
+        </div>
+      </div>
+      <figcaption><b>Step 2 is the whole argument.</b> A correctness-scored PRM penalises the detour, because by any positional measure the agent got further from the target page. A promise-scored PRM rewards it, because logging in is what makes success reachable at all. Values here are illustrative; real ones appear in the worked example below.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap col" style="margin-top:30px">
+    <p>The paper lists three problems with importing reasoning-style PRMs, and this example hits the first. The other two are just as load-bearing:</p>
+    <ul class="clean">
+      <li><strong>Steps aren't independent.</strong> Prior PRMs score each state on its own. In an agent task, decisions form a chain of dependencies where each one changes what the later ones can achieve.</li>
+      <li><strong>Labels are expensive.</strong> Human step annotation doesn't scale, and the automated alternative — Monte Carlo rollouts from every intermediate state — is costly and high-variance.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <div class="sechead"><span class="num">02</span><h2>Promise and progress</h2></div>
+    <p><strong style="color:var(--s1)">Promise</strong> is just the action-value function. Given the history so far and the action you took, how likely is this trajectory to end in success?</p>
+    <div class="eq"><span class="lbl">Eq. 2</span><i>Q<sup>π</sup>(s<sub>t</sub>, a<sub>t</sub>)</i> = 𝔼<sub>τ∼π(·|s<sub>t</sub>,a<sub>t</sub>)</sub> [ r(u, τ) ]</div>
+    <p>Train the reward model ℳ<sub>φ</sub> to regress onto it with plain MSE, and you have a PRM that scores every step by expected future success.</p>
+    <div class="eq"><span class="lbl">Eq. 4</span>ℒ<sub>Q</sub>(φ) = 𝔼 [ ½ ( ℳ<sub>φ</sub>(s<sub>t</sub>, a<sub>t</sub>) − <i>Q̂</i>(s<sub>t</sub>, a<sub>t</sub>) )² ]</div>
+    <p>That alone isn't enough, and the reason is the paper's sharpest point. A model trained only on promise <strong>over-exploits</strong>: it always steers toward whatever currently looks closest to the goal, and never tolerates the temporary setback that a login page, a back button, or a detour to fetch a key requires. Promise measures where you are. It says nothing about whether the last action helped you get there.</p>
+    <p>So they add <strong style="color:var(--s3)">progress</strong> — the advantage function.</p>
+    <div class="eq"><span class="lbl">Eq. 5</span><em>A<sup>π</sup>(s<sub>t</sub>, a<sub>t</sub>)</em> = <i>Q<sup>π</sup>(s<sub>t</sub>, a<sub>t</sub>)</i> − V<sup>π</sup>(s<sub>t</sub>)</div>
+    <p>And here's the simplification that makes it cheap. In these tasks the reward is <strong>sparse</strong> (r<sub>t</sub> = 0 until the final step) and the transition function is <strong>deterministic</strong>. Under those two conditions the advantage collapses into a difference between consecutive Q-values:</p>
+    <div class="eq"><span class="lbl">Eq. 8</span><em>A<sup>π</sup>(s<sub>t</sub>, a<sub>t</sub>)</em> = <i>Q(s<sub>t</sub>, a<sub>t</sub>)</i> − <i>Q(s<sub>t−1</sub>, a<sub>t−1</sub>)</i></div>
+    <p>No separate value head. No second network. The advantage is the <em>step-to-step change in the model's own output</em>, which means you can supervise it with a loss on differences of adjacent predictions:</p>
+    <div class="eq"><span class="lbl">Eq. 9</span>ℒ<sub>A</sub>(φ) = 𝔼 [ ( (ℳ<sub>φ</sub>(s<sub>t</sub>,a<sub>t</sub>) − ℳ<sub>φ</sub>(s<sub>t−1</sub>,a<sub>t−1</sub>)) − (<i>Q̂</i>(s<sub>t</sub>,a<sub>t</sub>) − <i>Q̂</i>(s<sub>t−1</sub>,a<sub>t−1</sub>)) )² ]</div>
+  </div>
+  <div class="wrap" style="margin-top:30px">
+    <figure class="fig wide">
+      <div class="figtop">
+        <h3>One curve, two readings</h3>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--s1)"></i>height = promise · Q(s,a)</span>
+          <span><i class="sw" style="background:var(--s3)"></i>slope = progress · A(s,a)</span>
+        </div>
+      </div>
+      <div id="fig-pp"></div>
+      <figcaption><b>Read the height and you get promise; read the slope and you get progress.</b> The dip at step 2 is the login detour — promise stays low, but the action is what unlocks the climb that follows. A correctness PRM sees only a low value and marks the step bad. AgentPRM's advantage term sees that the <em>next</em> step's value jumped, and credits the action that made it possible. Schematic curve; the numbers on it are illustrative.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap col" style="margin-top:30px">
+    <p>The final objective is the two terms added, with the balance factor set to 1.0 in all experiments:</p>
+    <div class="eq"><span class="lbl">Eq. 10</span>ℒ<sub>AgentPRM</sub>(φ) = ℒ<sub>Q</sub>(φ) + β · ℒ<sub>A</sub>(φ)&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--ink-3)">β = 1.0</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <div class="sechead"><span class="num">03</span><h2>Getting the labels without humans</h2></div>
+    <p>Everything above needs <em>Q̂</em>, a target value for every step. Prior agent PRMs got it by Monte Carlo: take a trajectory, and from every single state, fire off 16 more rollouts to see how often you eventually succeed. Label the step 1 if any rollout reached the goal, 0 otherwise.</p>
+    <p>That is quadratic-ish in cost and, as the paper notes, high-variance — a step gets labelled 1 if a <em>single</em> lucky rollout stumbled into success. AgentPRM replaces it with temporal-difference bootstrapping smoothed by GAE.</p>
+  </div>
+  <div class="wrap" style="margin-top:26px">
+    <figure class="fig wide">
+      <div class="figtop">
+        <h3>Two ways to label a trajectory</h3>
+        <span class="eyebrow">Both produce Q̂ for every step</span>
+      </div>
+      <div id="fig-mctd"></div>
+      <figcaption><b>Monte Carlo pays per step; TD pays per trajectory.</b> MC branches <code>N_mc = 16</code> fresh rollouts from every intermediate state. TD samples <code>N_TD = 16</code> complete trajectories per query and derives every step's target in one backward pass, bootstrapping from the reward model's own current predictions. The measured cost difference is the token multiplier reported in Table 3: <b>1.9× on WebShop, 2.8× on BabyAI, 1.5× on math</b>.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap col" style="margin-top:30px">
+    <p>The mechanics are standard TD, applied to the PRM's own outputs. The residual at each step:</p>
+    <div class="eq"><span class="lbl">Eq. 12</span>δ(s<sub>t</sub>, a<sub>t</sub>) = r<sub>t</sub> + γ·ℳ<sub>φ</sub>(s<sub>t</sub>, a<sub>t</sub>) − ℳ<sub>φ</sub>(s<sub>t−1</sub>, a<sub>t−1</sub>)</div>
+    <p>Smoothed into an advantage estimate by GAE, which is what buys back the variance that raw TD would cost:</p>
+    <div class="eq"><span class="lbl">Eq. 13</span><em>Â(s<sub>t</sub>, a<sub>t</sub>)</em> = Σ<sub>k=0</sub><sup>∞</sup> (γλ)<sup>k</sup> · δ(s<sub>t+k</sub>, a<sub>t+k</sub>)&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--ink-3)">λ = 0.95</span></div>
+    <p>And folded back into a Q-target:</p>
+    <div class="eq"><span class="lbl">Eq. 14</span><i>Q̂(s<sub>t</sub>, a<sub>t</sub>)</i> = <em>Â(s<sub>t</sub>, a<sub>t</sub>)</em> + ℳ<sub>φ</sub>(s<sub>t−1</sub>, a<sub>t−1</sub>)&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--ink-3)">for t &lt; T</span></div>
+    <div class="note" style="margin-top:20px"><b>The only ground truth in the entire scheme</b> is the terminal step: <code>Q̂(s_T, a_T) = r(u, τ)</code>, the environment's outcome reward. Everything else is bootstrapped backward from it. Because the targets depend on the model that is being trained, training is iterative — sample a batch, estimate targets with the current model, update, repeat.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <div class="sechead"><span class="num">04</span><h2>How it's used</h2></div>
+    <p>The PRM never trains the agent in the main experiments — it <em>steers</em> it at inference. Two modes:</p>
+    <div class="two" style="margin-top:20px">
+      <div class="note"><b>Best-of-N.</b> The policy samples N complete trajectories; the PRM scores each; the highest wins. For a PRM, the score of the final step stands in for trajectory quality. Budgets tested: 8 to 128.</div>
+      <div class="note"><b>Beam search.</b> At each step expand M candidate actions per node, score them all with the PRM, keep the top N. Reported as <code>@N×M</code> — so <code>@8×8</code> keeps 8 nodes and expands 8 actions each.</div>
+    </div>
+    <p style="margin-top:22px">There is also a §5.2 experiment that uses AgentPRM as the reward inside <strong>PPO</strong> on BabyAI and TextCraft, where it produced more stable optimisation than ORM or PVM rewards. That result is reported as training curves only, without a numeric table.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <div class="sechead"><span class="num">05</span><h2>Results</h2></div>
+    <p>Three agent tasks from the AgentGym framework, ReAct-format policies, Qwen2.5 and Llama-3.1 backbones. Baselines are SFT and rejection-sampling fine-tuning (greedy), plus two reward models: <strong style="color:var(--s1)">ORM</strong>, which scores whole outcomes, and <strong style="color:var(--s2)">PVM</strong>, which assigns a trajectory's reward to each of its steps.</p>
+  </div>
+  <div class="wrap" style="margin-top:24px">
+    <div class="tiles">
+      <div class="tile">
+        <div class="n">+21.5</div>
+        <div class="k">points over PVM</div>
+        <div class="d">Qwen2.5-3B, WebShop, beam search @8×8 — 76.0 vs 54.5.</div>
+      </div>
+      <div class="tile">
+        <div class="n">8<small>×</small></div>
+        <div class="k">compute efficiency</div>
+        <div class="d">Average sampling compute to match ORM/PVM Best-of-N performance.</div>
+      </div>
+      <div class="tile">
+        <div class="n">1.0<small>×</small></div>
+        <div class="k">labelling tokens</div>
+        <div class="d">Versus 1.9–2.8× for Monte Carlo labelling — while scoring higher.</div>
+      </div>
+      <div class="tile">
+        <div class="n">8.0</div>
+        <div class="k">ORM at @8×8</div>
+        <div class="d">Down from 19.5 at @2×2. More search made the baseline worse.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" style="margin-top:34px">
+    <figure class="fig wide">
+      <div class="figtop">
+        <h3>Beam search: performance as the search budget grows</h3>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--s1)"></i>ORM</span>
+          <span><i class="sw" style="background:var(--s2)"></i>PVM</span>
+          <span><i class="sw" style="background:var(--s3)"></i>AgentPRM</span>
+        </div>
+      </div>
+      <div id="fig-beam"></div>
+      <figcaption><b>The scaling shape matters more than any single number.</b> AgentPRM climbs monotonically in all six panels. ORM and PVM plateau or fall — most dramatically on WebShop with the 0.5B model, where ORM drops from 19.5 to 8.0 as the budget grows. The paper attributes this to false positives and reward hacking: give a weak verifier more candidates and it finds more ways to be fooled. Success rate for WebShop and TextCraft, reward for BabyAI.</figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap" style="margin-top:26px">
+    <figure class="fig wide">
+      <div class="figtop"><h3>Beam search, in full</h3><span class="eyebrow">Table 1 · best per column in amber</span></div>
+      <div class="tblwrap">
+        <table>
+          <thead>
+            <tr><th rowspan="2">Qwen2.5-0.5B</th><th colspan="3">WebShop</th><th colspan="3">BabyAI</th><th colspan="3">TextCraft</th></tr>
+            <tr><th>@2×2</th><th>@4×4</th><th>@8×8</th><th>@2×2</th><th>@4×4</th><th>@8×8</th><th>@2×2</th><th>@4×4</th><th>@8×8</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="rowlab">SFT (greedy)</td><td>–</td><td>30.5</td><td>–</td><td>–</td><td>37.6</td><td>–</td><td>–</td><td>27.8</td><td>–</td></tr>
+            <tr><td class="rowlab">RFT (greedy)</td><td>–</td><td>39.0</td><td>–</td><td>–</td><td>54.4</td><td>–</td><td>–</td><td>32.9</td><td>–</td></tr>
+            <tr><td class="rowlab">ORM</td><td>19.5</td><td>18.5</td><td>8.0</td><td>73.8</td><td>74.9</td><td>78.8</td><td>25.7</td><td>24.7</td><td>27.8</td></tr>
+            <tr><td class="rowlab">PVM</td><td>30.0</td><td>50.0</td><td>57.5</td><td class="win">84.6</td><td>86.5</td><td>88.1</td><td>25.7</td><td>26.8</td><td>26.8</td></tr>
+            <tr><td class="rowlab">AgentPRM</td><td class="win">30.5</td><td class="win">51.5</td><td class="win">62.5</td><td>82.9</td><td class="win">87.7</td><td class="win">90.4</td><td class="win">28.8</td><td class="win">29.9</td><td class="win">32.9</td></tr>
+          </tbody>
+          <thead>
+            <tr><th rowspan="2" style="padding-top:20px">Qwen2.5-3B</th><th colspan="3" style="padding-top:20px">WebShop</th><th colspan="3" style="padding-top:20px">BabyAI</th><th colspan="3" style="padding-top:20px">TextCraft</th></tr>
+            <tr><th>@2×2</th><th>@4×4</th><th>@8×8</th><th>@2×2</th><th>@4×4</th><th>@8×8</th><th>@2×2</th><th>@4×4</th><th>@8×8</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="rowlab">SFT (greedy)</td><td>–</td><td>46.0</td><td>–</td><td>–</td><td>67.4</td><td>–</td><td>–</td><td>29.8</td><td>–</td></tr>
+            <tr><td class="rowlab">RFT (greedy)</td><td>–</td><td>48.0</td><td>–</td><td>–</td><td>64.5</td><td>–</td><td>–</td><td>36.0</td><td>–</td></tr>
+            <tr><td class="rowlab">ORM</td><td>51.0</td><td>59.0</td><td>57.0</td><td>83.9</td><td>83.5</td><td>83.7</td><td>38.1</td><td>41.2</td><td>43.3</td></tr>
+            <tr><td class="rowlab">PVM</td><td>50.5</td><td>59.0</td><td>54.5</td><td>72.7</td><td>84.9</td><td>89.1</td><td>39.1</td><td>40.2</td><td>44.3</td></tr>
+            <tr><td class="rowlab">AgentPRM</td><td class="win">61.0</td><td class="win">72.5</td><td class="win">76.0</td><td class="win">84.4</td><td class="win">89.6</td><td class="win">89.8</td><td class="win">47.4</td><td class="win">51.5</td><td class="win">56.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>Note the two cells AgentPRM loses: BabyAI @2×2 for the 0.5B model (82.9 vs PVM's 84.6) and BabyAI @8×8 for the 3B (89.8 vs 89.1 — AgentPRM wins that one, but only by 0.7). BabyAI is where the margins are thinnest across the board.</figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap" style="margin-top:26px">
+    <figure class="fig wide">
+      <div class="figtop">
+        <h3>TD labelling versus Monte Carlo labelling</h3>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--s1)"></i>MC-based</span>
+          <span><i class="sw" style="background:var(--s3)"></i>TD-based (AgentPRM)</span>
+        </div>
+      </div>
+      <div id="fig-td"></div>
+      <figcaption><b>Cheaper and better, which is the unusual part.</b> Efficiency gains normally cost accuracy. Here TD labelling uses a fraction of the tokens <em>and</em> scores higher at every Best-of-N budget on all three tasks — the gap is widest on math, where TD leads by 7.1 points at N=8. Token multipliers are relative to TD on the same task.</figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap" style="margin-top:26px">
+    <div class="two">
+      <figure class="fig">
+        <div class="figtop">
+          <h3>Ablation: removing the progress term</h3>
+          <div class="legend"><span><i class="sw" style="background:var(--ink-3)"></i>w/o ℒ<sub>A</sub></span><span><i class="sw" style="background:var(--s3)"></i>w/ ℒ<sub>A</sub></span></div>
+        </div>
+        <div id="fig-abl"></div>
+        <figcaption>Qwen2.5-3B on WebShop. The progress term earns its place mainly under <b>beam search</b> (+6.0 / +4.0 / +8.0 points), where the PRM is steering exploration step by step. Under Best-of-N it's worth less, and at N=16 it's actually 0.5 behind — the term matters when you're choosing <em>during</em> the trajectory, not ranking finished ones.</figcaption>
+      </figure>
+      <figure class="fig">
+        <div class="figtop">
+          <h3>Generalisation: GSM8K</h3>
+          <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>ORM</span><span><i class="sw" style="background:var(--s2)"></i>PVM</span><span><i class="sw" style="background:var(--s3)"></i>AgentPRM</span></div>
+        </div>
+        <div id="fig-math"></div>
+        <figcaption>Math reasoning recast as multi-turn decision-making: the partial solution is the state, the next reasoning step is the action. AgentPRM still leads, but by <b>1–2 points</b> rather than 20 — as you'd expect, since this is the regime correctness-style PRMs were designed for and there is no environment to detour through.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <div class="sechead"><span class="num">06</span><h2>A real trajectory, scored</h2></div>
+    <p>This is the paper's own qualitative example (Figure 9), with the actual values its PRM assigned. The task is BabyAI: <strong>pick up a grey ball</strong>. The policy solves it in 10 steps under beam-search guidance.</p>
+  </div>
+  <div class="wrap" style="margin-top:26px">
+    <figure class="fig wide">
+      <div class="figtop">
+        <h3>Beam search on BabyAI — "pick up a grey ball"</h3>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--s3)"></i>kept</span>
+          <span><i class="sw" style="background:var(--paper);border:2px solid var(--rule-2)"></i>discarded</span>
+          <span><i class="sw" style="background:var(--good)"></i>terminal, solved</span>
+        </div>
+      </div>
+      <div class="tree">
+        <div class="tnode keep">
+          <div class="trail"><div class="dot"></div></div>
+          <div class="tbody">
+            <div class="tmeta"><span class="tstep">Step 1</span><span class="pill keep">kept</span><span class="val">Q = 0.2622</span></div>
+            <div class="taction">go to blue ball 1</div>
+            <div class="tthought">"I need to pick up the grey ball, so my first step will be to move forward to explore the room."</div>
+            <div class="valbar"><i style="width:26.2%"></i></div>
+          </div>
+        </div>
+        <div class="tnode drop">
+          <div class="trail"><div class="dot"></div></div>
+          <div class="tbody">
+            <div class="tmeta"><span class="tstep">Step 2</span><span class="pill">discarded</span><span class="val">Q = 0.1612</span></div>
+            <div class="taction">go to blue ball 1</div>
+            <div class="tthought">Agent is now carrying a blue ball it doesn't need. The PRM marks the branch down — it hasn't failed, but it looks less likely to reach a grey ball from here.</div>
+            <div class="valbar"><i style="width:16.1%"></i></div>
+          </div>
+        </div>
+        <div class="tnode keep">
+          <div class="trail"><div class="dot"></div></div>
+          <div class="tbody">
+            <div class="tmeta"><span class="tstep">Step 7</span><span class="pill keep">kept</span><span class="val">Q = 0.6211</span></div>
+            <div class="taction">go to grey ball 2</div>
+            <div class="tthought">"I have already moved to front, now I need to move towards the grey ball 2 to pick it up." Grey objects are now in view — promise more than doubles.</div>
+            <div class="valbar"><i style="width:62.1%"></i></div>
+          </div>
+        </div>
+        <div class="tnode drop">
+          <div class="trail"><div class="dot"></div></div>
+          <div class="tbody">
+            <div class="tmeta"><span class="tstep">Step 8</span><span class="pill">discarded</span><span class="val">Q = 0.1931</span></div>
+            <div class="taction">pickup grey box 1</div>
+            <div class="tthought">A grey <em>box</em>, not a grey ball. The PRM prunes it hard — from 0.6211 down to 0.1931, a strongly negative advantage.</div>
+            <div class="valbar"><i style="width:19.3%"></i></div>
+          </div>
+        </div>
+        <div class="tnode drop">
+          <div class="trail"><div class="dot"></div></div>
+          <div class="tbody">
+            <div class="tmeta"><span class="tstep">Step 9</span><span class="pill">discarded</span><span class="val">Q = 0.3952</span></div>
+            <div class="taction">go to blue ball 1 <span style="color:var(--ink-3)">→ no change in state</span></div>
+            <div class="tthought">A no-op. Scored well below the surviving branch, but above the wrong-object pickup — it wasted a turn without destroying anything.</div>
+            <div class="valbar"><i style="width:39.5%"></i></div>
+          </div>
+        </div>
+        <div class="tnode win">
+          <div class="trail"><div class="dot"></div></div>
+          <div class="tbody">
+            <div class="tmeta"><span class="tstep">Step 10</span><span class="pill win">solved</span><span class="val">Q = 0.8913</span></div>
+            <div class="taction">pickup grey ball 1</div>
+            <div class="tthought">"The grey ball is 1 step in front of me and 1 step to my right." Task completed.</div>
+            <div class="valbar"><i style="width:89.1%"></i></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Notice what the PRM never does: call a step wrong.</b> Every candidate gets a number between 0 and 1, and the ordering between siblings is what drives the search. The no-op at step 9 scores 0.3952 — worse than staying on track, better than picking up the wrong object. That's a distinction a binary correctness label cannot make, and it's exactly the one beam search needs.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap col" style="margin-top:30px">
+    <p>The paper backs this up quantitatively in §5.5 by plotting the distribution of PRM values for actions on successful versus failed trajectories. The two distributions separate cleanly — actions leading to success get high scores, actions leading to failure get low ones — which is their evidence that the credit assignment is working rather than the model just tracking depth.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <div class="sechead"><span class="num">07</span><h2>Setup, in numbers</h2></div>
+  </div>
+  <div class="wrap" style="margin-top:22px">
+    <figure class="fig wide">
+      <div class="tblwrap">
+        <table>
+          <thead><tr><th>Component</th><th>Setting</th></tr></thead>
+          <tbody>
+            <tr><td class="rowlab">Tasks</td><td>WebShop (100 eval queries, max 6 rounds) · BabyAI (90, max 20) · TextCraft (97, max 20)</td></tr>
+            <tr><td class="rowlab">Framework</td><td>AgentGym, ReAct format</td></tr>
+            <tr><td class="rowlab">Backbones</td><td>Qwen2.5-0.5B / 3B / 7B-Instruct · Llama-3.1-8B-Instruct</td></tr>
+            <tr><td class="rowlab">Seed data</td><td>300 trajectories sampled from the AgentGym training set</td></tr>
+            <tr><td class="rowlab">Label sampling</td><td>N<sub>TD</sub> = 16 trajectories per query · MC baseline: N<sub>Traj</sub> = 1, N<sub>mc</sub> = 16 per step</td></tr>
+            <tr><td class="rowlab">PRM training</td><td>≤ 5 epochs, LR 1×10⁻⁶ · β = 1.0 · λ = 0.95</td></tr>
+            <tr><td class="rowlab">Temperature</td><td>1.0 for trajectory collection · 0.7 at evaluation · 0.0 for SFT/RFT greedy</td></tr>
+            <tr><td class="rowlab">Hardware</td><td>A100-80GB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>The 7B and Llama-3.1-8B results appear only as averaged Best-of-N curves across the three tasks (Figure 8), not in the main table.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <div class="sechead"><span class="num">08</span><h2>What I'd take from it — and what I wouldn't</h2></div>
+    <p>Read against a production coding-agent setting with step-level user feedback, three things transfer cleanly and several don't.</p>
+    <h3 style="margin-top:1.6em">Transfers</h3>
+    <ul class="clean">
+      <li><strong>The scoring rubric.</strong> This is the strongest, cheapest takeaway: a step-feedback UI that asks "was this correct?" is asking the wrong question. Ask whether the step <em>advanced the goal</em>, and allow "wasteful but harmless" as a distinct answer — that's the 0.3952 no-op, and it's the most common non-fatal failure in long agent runs.</li>
+      <li><strong>Advantage as a difference of adjacent scores.</strong> Eq. 8 needs no second network. If you already have any per-step score, the progress signal is available for free as its step-to-step delta.</li>
+      <li><strong>TD over Monte Carlo for label generation.</strong> If you're deriving step values from logged trajectories, bootstrapping backward from the outcome is dramatically cheaper than re-rolling from every state — and here it was also more accurate.</li>
+    </ul>
+    <h3 style="margin-top:1.6em">Doesn't transfer without work</h3>
+    <ul class="clean">
+      <li><strong>Horizon.</strong> These tasks cap at 6–20 interaction rounds. A coding session runs 10²–10³ steps. GAE over 20 steps and GAE over 600 are not the same problem, and nothing here tests the latter.</li>
+      <li><strong>The determinism assumption.</strong> Eq. 8 depends on deterministic transitions. A real harness hitting live APIs, flaky tests, and a changing filesystem violates that, and the collapse of A into Q<sub>t</sub> − Q<sub>t−1</sub> stops being exact.</li>
+      <li><strong>Scale.</strong> 0.5B–8B models, 90–100 evaluation queries per task. Differences of a point or two across ~95 queries are within noise; the paper reports no confidence intervals or seed variance.</li>
+      <li><strong>The RL result is a curve, not a number.</strong> §5.2's PPO experiment is the one most relevant to actually training a policy, and it's the least substantiated part of the paper — training curves showing greater stability, no final scores.</li>
+      <li><strong>No human labels anywhere.</strong> Despite being a process reward model, every label here is machine-derived. The paper says nothing about combining automatic TD targets with real human step annotations, which is precisely the interesting question when you have a feedback UI.</li>
+    </ul>
+    <div class="note" style="margin-top:26px"><b>The honest summary:</b> AgentPRM's reframing of what a step score should mean is well-argued and directly useful. Its labelling method is a genuine efficiency win. Its experimental evidence is solid within a small, tidy, short-horizon regime — and that regime is a long way from a production coding harness.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap col">
+    <p><strong style="font-family:var(--serif);font-size:1.05rem">AgentPRM: Process Reward Models for LLM Agents via Step-Wise Promise and Progress</strong><br>
+    Zhiheng Xi, Chenyang Liao, Guanyu Li, Yajie Yang, Wenxiang Chen, Zhihao Zhang, Binghai Wang, Senjie Jin, Yuhao Zhou, Jian Guan, Wei Wu, Tao Ji, Tao Gui, Qi Zhang, Xuanjing Huang.<br>
+    Fudan University · Ant Group. <a href="https://arxiv.org/abs/2511.08325">arXiv:2511.08325</a> · <a href="https://dl.acm.org/doi/10.1145/3774904.3792551">Proceedings of the ACM Web Conference 2026</a></p>
+    <p style="margin-top:14px;font-size:.8rem">All figures and tables on this page are transcribed from the paper's Tables 1–3 and Figures 4, 6 and 9. Diagrams marked schematic use illustrative values; every other number is the paper's own.</p>
+  </div>
+</footer>
+
+<div class="tip" id="tip"></div>
+
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg";
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tip=document.getElementById('tip');
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+function showTip(html,ev){tip.innerHTML=html;tip.classList.add('on');
+  const r=tip.getBoundingClientRect();let x=ev.clientX+14,y=ev.clientY-r.height/2;
+  if(x+r.width>innerWidth-10)x=ev.clientX-r.width-14;
+  y=Math.max(8,Math.min(y,innerHeight-r.height-8));
+  tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tip.classList.remove('on');}
+
+/* ---------- multi-series line chart ---------- */
+function lineChart(host,cfg){
+  host.innerHTML='';
+  const W=cfg.w||300,H=cfg.h||190,m={t:16,r:cfg.mr||30,b:26,l:32};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const [y0,y1]=cfg.domain;
+  const X=i=>m.l+(cfg.x.length===1?iw/2:i*iw/(cfg.x.length-1));
+  const Y=v=>m.t+ih-((v-y0)/(y1-y0))*ih;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':cfg.aria||cfg.title||'chart'});
+
+  (cfg.ticks||[]).forEach(t=>{
+    svg.appendChild(el('line',{x1:m.l,x2:m.l+iw,y1:Y(t),y2:Y(t),class:'gridline'}));
+    const tx=el('text',{x:m.l-7,y:Y(t)+3.4,class:'tick','text-anchor':'end'});tx.textContent=t;svg.appendChild(tx);
+  });
+  svg.appendChild(el('line',{x1:m.l,x2:m.l+iw,y1:m.t+ih,y2:m.t+ih,class:'axis'}));
+  cfg.x.forEach((lb,i)=>{const tx=el('text',{x:X(i),y:m.t+ih+15,class:'tick','text-anchor':'middle'});tx.textContent=lb;svg.appendChild(tx);});
+
+  cfg.series.forEach(s=>{
+    const col=css(s.color);
+    const d=s.v.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(' ');
+    svg.appendChild(el('path',{d:d,fill:'none',stroke:col,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));
+    s.v.forEach((v,i)=>{
+      svg.appendChild(el('circle',{cx:X(i),cy:Y(v),r:4,fill:col,stroke:css('--surface'),'stroke-width':2}));
+    });
+  });
+
+  /* end labels, de-collided: sort by y then push apart to a 11px minimum */
+  if(cfg.endLabel!==false){
+    const li=cfg.x.length-1;
+    const marks=cfg.series.map(s=>({y:Y(s.v[li]),v:s.v[li],col:css(s.color)}))
+                          .sort((a,b)=>a.y-b.y);
+    for(let i=1;i<marks.length;i++)
+      if(marks[i].y-marks[i-1].y<11) marks[i].y=marks[i-1].y+11;
+    const over=marks.length?marks[marks.length-1].y-(m.t+ih):0;
+    if(over>0) marks.forEach(k=>k.y-=over);
+    marks.forEach(k=>{
+      const tx=el('text',{x:X(li)+8,y:k.y+3.6,class:'dlabel',fill:k.col});
+      tx.textContent=k.v.toFixed(1);svg.appendChild(tx);
+    });
+  }
+
+  cfg.x.forEach((lb,i)=>{
+    const bw=iw/cfg.x.length;
+    const hit=el('rect',{x:X(i)-bw/2,y:m.t,width:bw,height:ih,class:'hitarea'});
+    hit.addEventListener('mousemove',ev=>{
+      let h='<div class="tt">'+(cfg.title?cfg.title+' · ':'')+lb+'</div>';
+      cfg.series.forEach(s=>{h+='<div class="tr"><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:9px;height:9px;border-radius:2px;background:'+css(s.color)+';display:inline-block"></i>'+s.name+'</span><b>'+s.v[i].toFixed(1)+'</b></div>';});
+      showTip(h,ev);
+    });
+    hit.addEventListener('mouseleave',hideTip);
+    svg.appendChild(hit);
+  });
+  host.appendChild(svg);
+}
+
+/* ---------- grouped bar chart ---------- */
+function barChart(host,cfg){
+  host.innerHTML='';
+  const W=cfg.w||320,H=cfg.h||190,m={t:18,r:10,b:28,l:34};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const [y0,y1]=cfg.domain;
+  const Y=v=>m.t+ih-((v-y0)/(y1-y0))*ih;
+  const n=cfg.x.length, k=cfg.series.length;
+  const gw=iw/n, bw=Math.min(24,(gw-10)/k-2);
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':cfg.aria||cfg.title||'chart'});
+
+  (cfg.ticks||[]).forEach(t=>{
+    svg.appendChild(el('line',{x1:m.l,x2:m.l+iw,y1:Y(t),y2:Y(t),class:'gridline'}));
+    const tx=el('text',{x:m.l-7,y:Y(t)+3.4,class:'tick','text-anchor':'end'});tx.textContent=t;svg.appendChild(tx);
+  });
+  svg.appendChild(el('line',{x1:m.l,x2:m.l+iw,y1:m.t+ih,y2:m.t+ih,class:'axis'}));
+
+  cfg.x.forEach((lb,i)=>{
+    const cx=m.l+gw*i+gw/2;
+    const tx=el('text',{x:cx,y:m.t+ih+16,class:'tick','text-anchor':'middle'});tx.textContent=lb;svg.appendChild(tx);
+    cfg.series.forEach((s,j)=>{
+      const col=css(s.color), v=s.v[i];
+      const x=cx-(k*(bw+2)-2)/2+j*(bw+2);
+      const h=Math.max(1,m.t+ih-Y(v));
+      svg.appendChild(el('rect',{x:x,y:Y(v),width:bw,height:h,fill:col,rx:4,ry:4}));
+      svg.appendChild(el('rect',{x:x,y:m.t+ih-Math.min(h,5),width:bw,height:Math.min(h,5),fill:col}));
+      const lab=el('text',{x:x+bw/2,y:Y(v)-6,class:'dlabel',fill:col,'text-anchor':'middle'});
+      lab.textContent=v.toFixed(1);svg.appendChild(lab);
+      const hit=el('rect',{x:x-1,y:m.t,width:bw+2,height:ih,class:'hitarea'});
+      hit.addEventListener('mousemove',ev=>showTip('<div class="tt">'+(cfg.title?cfg.title+' · ':'')+lb+'</div><div class="tr"><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:9px;height:9px;border-radius:2px;background:'+col+';display:inline-block"></i>'+s.name+'</span><b>'+v.toFixed(1)+'</b></div>',ev));
+      hit.addEventListener('mouseleave',hideTip);
+      svg.appendChild(hit);
+    });
+  });
+  host.appendChild(svg);
+}
+
+/* ---------- Fig: promise vs progress schematic ---------- */
+function figPP(){
+  const host=document.getElementById('fig-pp');host.innerHTML='';
+  const W=880,H=300,m={t:34,r:196,b:46,l:56};
+  const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const v=[0.31,0.18,0.54,0.78,0.95];
+  const names=['open article','→ login page','submit creds','back to article','post comment'];
+  const X=i=>m.l+i*iw/(v.length-1), Y=q=>m.t+ih-q*ih;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Schematic curve of Q value across five steps; height is promise, slope is progress'});
+
+  [0,0.25,0.5,0.75,1].forEach(t=>{
+    svg.appendChild(el('line',{x1:m.l,x2:m.l+iw,y1:Y(t),y2:Y(t),class:'gridline'}));
+    const tx=el('text',{x:m.l-9,y:Y(t)+3.4,class:'tick','text-anchor':'end'});tx.textContent=t.toFixed(2);svg.appendChild(tx);
+  });
+  svg.appendChild(el('line',{x1:m.l,x2:m.l+iw,y1:m.t+ih,y2:m.t+ih,class:'axis'}));
+
+  // progress ribbons between consecutive points
+  for(let i=1;i<v.length;i++){
+    const up=v[i]>v[i-1];
+    const col=up?css('--s3'):css('--bad');
+    svg.appendChild(el('path',{
+      d:`M${X(i-1)} ${Y(v[i-1])} L${X(i)} ${Y(v[i])} L${X(i)} ${Y(v[i-1])} Z`,
+      fill:col,opacity:.17}));
+    const midx=(X(i-1)+X(i))/2, midy=(Y(v[i-1])+Y(v[i]))/2;
+    const d=(v[i]-v[i-1]);
+    const t=el('text',{x:midx,y:midy-11,class:'dlabel',fill:col,'text-anchor':'middle'});
+    t.textContent=(d>0?'+':'')+d.toFixed(2);svg.appendChild(t);
+  }
+
+  svg.appendChild(el('path',{d:v.map((q,i)=>(i?'L':'M')+X(i)+' '+Y(q)).join(' '),
+    fill:'none',stroke:css('--s1'),'stroke-width':2.5,'stroke-linejoin':'round'}));
+
+  v.forEach((q,i)=>{
+    svg.appendChild(el('line',{x1:X(i),x2:X(i),y1:Y(q),y2:m.t+ih,stroke:css('--s1'),'stroke-width':1,'stroke-dasharray':'2 3',opacity:.45}));
+    svg.appendChild(el('circle',{cx:X(i),cy:Y(q),r:5,fill:css('--s1'),stroke:css('--surface'),'stroke-width':2}));
+    const qt=el('text',{x:X(i),y:Y(q)-14,class:'dlabel',fill:css('--s1'),'text-anchor':'middle'});
+    qt.textContent=q.toFixed(2);svg.appendChild(qt);
+    const st=el('text',{x:X(i),y:m.t+ih+18,class:'tick','text-anchor':'middle'});
+    st.textContent='t='+(i+1);svg.appendChild(st);
+    const nm=el('text',{x:X(i),y:m.t+ih+32,class:'tick','text-anchor':'middle',fill:css('--ink-3')});
+    nm.textContent=names[i];svg.appendChild(nm);
+  });
+
+  // annotations
+  const ax=m.l+iw+22;
+  svg.appendChild(el('line',{x1:X(3)+7,x2:ax-8,y1:Y(v[3]),y2:Y(0.72),stroke:css('--s1'),'stroke-width':1,opacity:.5}));
+  const a1=el('text',{x:ax,y:Y(0.72)+4,class:'dlabel',fill:css('--s1')});a1.textContent='PROMISE = height';svg.appendChild(a1);
+  const a1b=el('text',{x:ax,y:Y(0.72)+18,class:'tick',fill:css('--ink-3')});a1b.textContent='Q(s,a) — odds from here';svg.appendChild(a1b);
+  svg.appendChild(el('line',{x1:(X(2)+X(3))/2,x2:ax-8,y1:(Y(v[2])+Y(v[3]))/2,y2:Y(0.36),stroke:css('--s3'),'stroke-width':1,opacity:.5}));
+  const a2=el('text',{x:ax,y:Y(0.36)+4,class:'dlabel',fill:css('--s3')});a2.textContent='PROGRESS = slope';svg.appendChild(a2);
+  const a2b=el('text',{x:ax,y:Y(0.36)+18,class:'tick',fill:css('--ink-3')});a2b.textContent='A = Qt − Qt−1';svg.appendChild(a2b);
+
+  // the detour callout
+  const cx=X(1);
+  svg.appendChild(el('rect',{x:cx-52,y:m.t-26,width:104,height:19,rx:9,fill:css('--surface-2'),stroke:css('--rule-2')}));
+  const c=el('text',{x:cx,y:m.t-13,class:'tick','text-anchor':'middle',fill:css('--ink-2')});
+  c.textContent='the detour';svg.appendChild(c);
+  svg.appendChild(el('line',{x1:cx,x2:cx,y1:m.t-6,y2:Y(v[1])-10,stroke:css('--rule-2'),'stroke-width':1,'stroke-dasharray':'2 3'}));
+  host.appendChild(svg);
+}
+
+/* ---------- Fig: MC vs TD ---------- */
+function figMCTD(){
+  const host=document.getElementById('fig-mctd');host.innerHTML='';
+  const W=880,H=250;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Comparison of Monte Carlo and temporal difference label generation'});
+  const mkTitle=(x,txt,sub,col)=>{
+    const t=el('text',{x:x,y:20,class:'dlabel',fill:col});t.textContent=txt;svg.appendChild(t);
+    const s=el('text',{x:x,y:35,class:'tick',fill:css('--ink-3')});s.textContent=sub;svg.appendChild(s);
+  };
+  svg.appendChild(el('line',{x1:W/2,x2:W/2,y1:8,y2:H-8,stroke:css('--rule'),'stroke-width':1}));
+
+  // LEFT: MC
+  mkTitle(24,'MONTE CARLO','fan out N_mc = 16 rollouts from every state',css('--s1'));
+  const ly=140, lx0=30, lstep=64;
+  for(let i=0;i<6;i++){
+    const x=lx0+i*lstep;
+    if(i<5)svg.appendChild(el('line',{x1:x,x2:x+lstep,y1:ly,y2:ly,stroke:css('--s1'),'stroke-width':2}));
+    svg.appendChild(el('circle',{cx:x,cy:ly,r:4.5,fill:css('--s1'),stroke:css('--surface'),'stroke-width':2}));
+    if(i<5){
+      for(let j=0;j<5;j++){
+        const dy=-46+j*23, ex=x+lstep*0.82;
+        svg.appendChild(el('path',{d:`M${x} ${ly} Q ${x+22} ${ly+dy*0.5} ${ex} ${ly+dy}`,
+          fill:'none',stroke:css('--s1'),'stroke-width':1,opacity:.28}));
+        svg.appendChild(el('circle',{cx:ex,cy:ly+dy,r:1.8,fill:css('--s1'),opacity:.4}));
+      }
+    }
+  }
+  const lc=el('text',{x:lx0,y:H-16,class:'tick',fill:css('--ink-2')});
+  lc.textContent='cost ∝ steps × 16 rollouts   ·   1.9–2.8× the tokens';svg.appendChild(lc);
+
+  // RIGHT: TD
+  const rx0=W/2+30;
+  mkTitle(W/2+24,'TD + GAE','sample N_TD = 16 full trajectories, then one backward pass',css('--s3'));
+  for(let k=0;k<4;k++){
+    const yy=96+k*30, op=k===0?1:.3;
+    let d='M'+rx0+' '+yy;
+    for(let i=1;i<6;i++)d+=' L'+(rx0+i*58)+' '+(yy+(k===0?0:(Math.sin(i+k)*4)));
+    svg.appendChild(el('path',{d:d,fill:'none',stroke:css('--s3'),'stroke-width':k===0?2:1.4,opacity:op}));
+    for(let i=0;i<6;i++)svg.appendChild(el('circle',{cx:rx0+i*58,cy:yy+(k===0?0:(Math.sin(i+k)*4)),r:k===0?4.5:2.6,
+      fill:css('--s3'),opacity:op,stroke:k===0?css('--surface'):'none','stroke-width':2}));
+  }
+  const rew=el('text',{x:rx0+5*58+10,y:100,class:'dlabel',fill:css('--good')});rew.textContent='r = 1';svg.appendChild(rew);
+  // backward arrow
+  svg.appendChild(el('path',{d:`M${rx0+5*58} 78 L${rx0} 78`,fill:'none',stroke:css('--ink-3'),'stroke-width':1.4,'stroke-dasharray':'4 3'}));
+  svg.appendChild(el('path',{d:`M${rx0+6} 78 l7 -4 l0 8 Z`,fill:css('--ink-3')}));
+  const bp=el('text',{x:rx0+5*58-10,y:70,class:'tick','text-anchor':'end',fill:css('--ink-2')});
+  bp.textContent='bootstrap Q̂ backward from the outcome reward';svg.appendChild(bp);
+  const rc=el('text',{x:rx0,y:H-16,class:'tick',fill:css('--ink-2')});
+  rc.textContent='cost ∝ 16 trajectories, no extra rollouts   ·   1.0× baseline';svg.appendChild(rc);
+
+  host.appendChild(svg);
+}
+
+/* ---------- data ---------- */
+const BEAM={
+  x:['@2×2','@4×4','@8×8'],
+  rows:[
+    {m:'Qwen2.5-0.5B',t:'WebShop', s:[[19.5,18.5,8.0],[30.0,50.0,57.5],[30.5,51.5,62.5]], dom:[0,70],ticks:[0,20,40,60]},
+    {m:'Qwen2.5-0.5B',t:'BabyAI',  s:[[73.8,74.9,78.8],[84.6,86.5,88.1],[82.9,87.7,90.4]], dom:[65,95],ticks:[70,80,90]},
+    {m:'Qwen2.5-0.5B',t:'TextCraft',s:[[25.7,24.7,27.8],[25.7,26.8,26.8],[28.8,29.9,32.9]], dom:[20,36],ticks:[20,25,30,35]},
+    {m:'Qwen2.5-3B',  t:'WebShop', s:[[51.0,59.0,57.0],[50.5,59.0,54.5],[61.0,72.5,76.0]], dom:[45,80],ticks:[50,60,70,80]},
+    {m:'Qwen2.5-3B',  t:'BabyAI',  s:[[83.9,83.5,83.7],[72.7,84.9,89.1],[84.4,89.6,89.8]], dom:[70,94],ticks:[75,80,85,90]},
+    {m:'Qwen2.5-3B',  t:'TextCraft',s:[[38.1,41.2,43.3],[39.1,40.2,44.3],[47.4,51.5,56.7]], dom:[35,60],ticks:[40,50,60]}
+  ]};
+function figBeam(){
+  const host=document.getElementById('fig-beam');host.innerHTML='';
+  const grid=document.createElement('div');grid.className='smallmult';
+  BEAM.rows.forEach(r=>{
+    const p=document.createElement('div');p.className='panel';
+    const h=document.createElement('div');h.className='ptitle';
+    h.innerHTML=r.t+' <span style="color:var(--ink-3)">· '+r.m+'</span>';
+    const c=document.createElement('div');
+    p.appendChild(h);p.appendChild(c);grid.appendChild(p);
+    lineChart(c,{x:BEAM.x,domain:r.dom,ticks:r.ticks,title:r.t+' '+r.m,w:300,h:180,mr:34,
+      series:[{name:'ORM',color:'--s1',v:r.s[0]},{name:'PVM',color:'--s2',v:r.s[1]},{name:'AgentPRM',color:'--s3',v:r.s[2]}]});
+  });
+  host.appendChild(grid);
+}
+
+function figTD(){
+  const host=document.getElementById('fig-td');host.innerHTML='';
+  const grid=document.createElement('div');grid.className='smallmult';
+  [
+    {t:'WebShop',mult:'1.9×',mc:[63.5,67.5,69.0,72.0],td:[64.5,69.0,71.0,74.0],dom:[60,78],ticks:[60,65,70,75]},
+    {t:'BabyAI', mult:'2.8×',mc:[90.5,90.5,91.6,93.1],td:[91.4,91.4,92.4,94.4],dom:[88,96],ticks:[88,90,92,94]},
+    {t:'Math (GSM8K)',mult:'1.5×',mc:[61.8,63.3,63.9,65.0],td:[68.9,72.4,73.9,74.7],dom:[58,78],ticks:[60,65,70,75]}
+  ].forEach(r=>{
+    const p=document.createElement('div');p.className='panel';
+    const h=document.createElement('div');h.className='ptitle';
+    h.innerHTML=r.t+' <span style="color:var(--ink-3)">· MC costs '+r.mult+' the tokens</span>';
+    const c=document.createElement('div');
+    p.appendChild(h);p.appendChild(c);grid.appendChild(p);
+    lineChart(c,{x:['N=8','16','32','64'],domain:r.dom,ticks:r.ticks,title:r.t+' Best-of-N',w:300,h:180,mr:34,
+      series:[{name:'MC-based',color:'--s1',v:r.mc},{name:'TD-based',color:'--s3',v:r.td}]});
+  });
+  host.appendChild(grid);
+}
+
+function figAbl(){
+  const host=document.getElementById('fig-abl');host.innerHTML='';
+  const g=document.createElement('div');g.className='smallmult';g.style.gridTemplateColumns='1fr';
+  [
+    {t:'Best-of-N',x:['16','32','64','128'],a:[69.5,70.0,72.5,76.5],b:[69.0,71.0,74.0,78.5],dom:[64,82],ticks:[65,70,75,80]},
+    {t:'Beam search',x:['@2×2','@4×4','@8×8'],a:[55.0,68.5,68.0],b:[61.0,72.5,76.0],dom:[50,80],ticks:[50,60,70,80]}
+  ].forEach(r=>{
+    const p=document.createElement('div');p.className='panel';
+    const h=document.createElement('div');h.className='ptitle';h.textContent=r.t;
+    const c=document.createElement('div');p.appendChild(h);p.appendChild(c);g.appendChild(p);
+    barChart(c,{x:r.x,domain:r.dom,ticks:r.ticks,title:r.t,w:400,h:170,
+      series:[{name:'w/o ℒA',color:'--ink-3',v:r.a},{name:'w/ ℒA',color:'--s3',v:r.b}]});
+  });
+  host.appendChild(g);
+}
+
+function figMath(){
+  const host=document.getElementById('fig-math');host.innerHTML='';
+  const g=document.createElement('div');g.className='smallmult';g.style.gridTemplateColumns='1fr';
+  [
+    {t:'Qwen2.5-0.5B',s:[[39.5,42.9,44.2],[38.9,41.3,42.9],[41.5,44.7,45.7]],dom:[36,48],ticks:[38,42,46]},
+    {t:'Qwen2.5-3B',  s:[[64.1,70.3,72.9],[63.6,69.6,71.2],[65.1,70.5,73.4]],dom:[60,76],ticks:[62,66,70,74]}
+  ].forEach(r=>{
+    const p=document.createElement('div');p.className='panel';
+    const h=document.createElement('div');h.className='ptitle';h.textContent=r.t+' · beam search';
+    const c=document.createElement('div');p.appendChild(h);p.appendChild(c);g.appendChild(p);
+    lineChart(c,{x:['@2×2','@4×4','@8×8'],domain:r.dom,ticks:r.ticks,title:'GSM8K '+r.t,w:400,h:170,mr:34,
+      series:[{name:'ORM',color:'--s1',v:r.s[0]},{name:'PVM',color:'--s2',v:r.s[1]},{name:'AgentPRM',color:'--s3',v:r.s[2]}]});
+  });
+  host.appendChild(g);
+}
+
+function drawAll(){figPP();figMCTD();figBeam();figTD();figAbl();figMath();}
+drawAll();
+addEventListener('resize',()=>{clearTimeout(window.__rt);window.__rt=setTimeout(drawAll,180);});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',drawAll);
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+addEventListener('scroll',hideTip,{passive:true});
+})();
+</script>
